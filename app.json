@@ -1,0 +1,97 @@
+{
+  "expo": {
+    "name": "Tiny Hive",
+    "slug": "tiny-hive",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "tinyhive",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FBF3E4",
+    "ios": {
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "dev.tinyindie.hive",
+      "supportsTablet": true,
+      "appleTeamId": "ZSFPMY3WJ4",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "usesAppleSignIn": true,
+      "requireFullScreen": true
+    },
+    "android": {
+      "package": "dev.tinyindie.hive",
+      "adaptiveIcon": {
+        "backgroundColor": "#FBF3E4",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FBF3E4",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      "expo-font",
+      "./plugins/withIpadPortrait",
+      "expo-apple-authentication",
+      [
+        "@clerk/expo",
+        {
+          "faceIDPermission": "Use Face ID to sign back in to your hive."
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Use Face ID to sign back in to your hive."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Use Face ID to sign back in to your hive."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": false,
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "owner": "tinyindie",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "be08a4cc-f541-4a9e-803b-f875d25aa1d7"
+      }
+    }
+  }
+}

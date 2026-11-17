@@ -1,0 +1,24 @@
+# Milestone 1 demo loop for the Simulator recording clips (iphone).
+# Coordinate taps: Maestro 1.36 cannot read the app hierarchy on iOS 27, and its taps do not reach
+# the iPad Pro 13" sim at all (use `rocketsim interact tap <x> <y> --udid ...` there).
+appId: dev.tinyindie.hive
+---
+- tapOn:
+    point: 50%,52%
+    repeat: 25
+    delay: 90
+- tapOn:
+    point: 27%,90%   # Bee shop
+- tapOn:
+    point: 80%,56%   # buy Worker bee
+- tapOn:
+    point: 80%,56%
+- swipe:
+    start: 50%,45%
+    end: 50%,98%
+- tapOn:
+    point: 50%,52%
+    repeat: 25
+    delay: 90
+- tapOn:
+    point: 73%,90%   # Upgrades

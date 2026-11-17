@@ -1,0 +1,43 @@
+node_modules/
+.expo/
+dist/
+web-build/
+ios/
+android/
+
+# Secrets and signing
+.env
+.env*.local
+credentials.json
+credentials/
+*.p12
+*.p8
+*.mobileprovision
+build-*.ipa
+*.ipa
+*.aab
+
+# Recordings live in ~/Movies/tiny-hive-build, never here
+*.mov
+*.mp4
+
+.DS_Store
+*.log
+
+# Expo template extras
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.key
+*.pem
+.metro-health-check*
+npm-debug.*
+*.tsbuildinfo
+
+# Art pipeline: raw candidates and first tries (kept locally for the video)
+tools/candidates/
+tools/first-outputs/
+
+# TestFlight review contact (personal data, never committed)
+store/testflight.local.json
