@@ -17,6 +17,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$PROJECT_DIR"
 
+# App Store Connect IDs: from the environment, or from .env.asc (gitignored).
+if [[ -f .env.asc ]]; then set -a; source .env.asc; set +a; fi
 export ASC_API_KEY_ID="${ASC_API_KEY_ID:?Set ASC_API_KEY_ID (your App Store Connect API key ID)}"
 export ASC_API_ISSUER_ID="${ASC_API_ISSUER_ID:?Set ASC_API_ISSUER_ID (your App Store Connect issuer ID)}"
 export ASC_KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_API_KEY_ID}.p8"

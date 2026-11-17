@@ -41,3 +41,4 @@ tools/first-outputs/
 
 # TestFlight review contact (personal data, never committed)
 store/testflight.local.json
+.env.asc
