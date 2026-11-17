@@ -11,7 +11,7 @@ Idle beehive game for iPhone and iPad. Expo + Clerk, no backend of our own. It's
 - No server, database, API or cloud function of our own. If a feature seems to need one, stop and ask.
 - Read the current Clerk and Expo docs before installing or wiring anything. Don't rely on memory for package names or APIs.
 - Game logic stays in `src/game/` (pure TS, no React/Expo imports) with unit tests.
-- GitHub repo: private, `saimon24/tiny-hive` (created 17.11.). Ask before art runs over ~12 pictures.
+- GitHub repo: `Galaxies-dev/tiny-hive` (remote `origin`, private until the video is published; this is the link in the video description). Moved there on 17.11. with a fresh history. The old repo `saimon24/tiny-hive` (remote `saimon24`) and the local `archive/*` branches still contain the App Store Connect IDs: never push them to `origin`. Those IDs now live in `.env.asc` (gitignored). Ask before art runs over ~12 pictures.
 
 ## The screen is being recorded
 Simon's MacBook screen (where this terminal and the Simulators sit) is recorded as a timelapse the whole time for the video. Open Simulators and any windows you launch on that screen, not on the ultrawide. Xcode 27 has no Simulator.app (it's DeviceHub now), so the simulators are shown as RocketSim browser previews (`rocketsim preview --udid <UDID> --label "Tiny Hive · iPhone" --open`, same for the iPad). If you boot a different simulator, start a preview for it and tell Simon to move the new browser window onto the MacBook screen. So:
