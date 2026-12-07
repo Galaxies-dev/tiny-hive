@@ -1,9 +1,8 @@
 import * as Haptics from 'expo-haptics';
-import { useAuth } from '@clerk/expo';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -28,6 +27,7 @@ import {
   tapValue,
   UPGRADE_COUNT,
 } from '@/game';
+import { useAuth } from '@/state/account';
 import { sound } from '@/state/sound';
 import { DEBUG_MENU } from '@/state/debug';
 import { game, useAway, useCollects, useGame } from '@/state/store';
@@ -95,7 +95,7 @@ function SettingsButton({ top, scale }: { top: number; scale: number }) {
       onPress={() => router.push('/settings')}
       style={[styles.settings, { top, width: size, height: size, borderRadius: size / 2 }]}
     >
-      <SymbolView name="gearshape.fill" size={24 * scale} tintColor={colors.inkSoft} />
+      <SymbolView name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} size={24 * scale} tintColor={colors.inkSoft} />
     </Pressable>
   );
 }
@@ -162,7 +162,7 @@ function QueenLine({ scale }: { scale: number }) {
       )}
       {ready && (
         <Pressable accessibilityRole="button" accessibilityLabel="New queen ready" onPress={() => router.push('/queen')} style={[styles.queenPill, { paddingHorizontal: 12 * scale, paddingVertical: 5 * scale }]}>
-          <SymbolView name="crown.fill" size={16 * scale} tintColor={colors.ink} />
+          <SymbolView name={{ ios: 'crown.fill', android: 'crown', web: 'crown' }} size={16 * scale} tintColor={colors.ink} />
           <T weight="bold" size={15 * scale}>
             New queen ready
           </T>
@@ -183,6 +183,12 @@ function TapHint({ scale }: { scale: number }) {
 
 type Float = { id: number; x: number; y: number; text: string };
 
+/**
+ * react-native-web waits 50 ms before onPressIn and drops a press released sooner (it only
+ * catches up for onPress). Quick taps on the hive must always count, so no delay on the web.
+ */
+const WEB_NO_PRESS_DELAY = Platform.OS === 'web' ? { delayPressIn: 0 } : {};
+
 function HiveButton({ size, scale }: { size: number; scale: number }) {
   const hiveLayout = useSpotlightTarget('hive');
   const squash = useSharedValue(1);
@@ -198,6 +204,7 @@ function HiveButton({ size, scale }: { size: number; scale: number }) {
       accessibilityRole="button"
       testID="hive"
       accessibilityLabel="Hive. Tap for honey"
+      {...WEB_NO_PRESS_DELAY}
       onPressIn={(e) => {
         const gained = game.tap();
         sound.play('tap');

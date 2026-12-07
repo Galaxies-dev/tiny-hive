@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { deserialize, formatDuration, saveBytes, SAVE_MAX_BYTES, type Save } from '@/game';
-import { useAuth } from '@clerk/expo';
+import { useAuth } from '@/state/account';
 
 import { clock, naiveClock } from '@/state/clock';
 import { cloud, useCloudStatus } from '@/state/cloud';
