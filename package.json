@@ -54,7 +54,9 @@
     "lint": "expo lint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "release:ios": "scripts/release-ios.sh"
+    "release:ios": "scripts/release-ios.sh",
+    "build:web": "expo export -p web",
+    "deploy:web": "scripts/deploy-web.sh"
   },
   "private": true,
   "overrides": {

@@ -29,6 +29,13 @@ npx expo run:ios            # development build (Expo Go is not supported)
 npm test                    # game logic tests (src/game, pure TypeScript)
 ```
 
+## Web version
+Play in the browser at https://play.galaxies.dev. The web build always plays as a guest and saves in the browser (localStorage): no sign-in, cloud save or Face ID. Files ending in `.web.ts(x)` (`src/state/account`, `cloud`, `src/ui/AppleSignIn`, `FaceId`) replace the Clerk parts, so Clerk never loads on the web and no publishable key is needed.
+```sh
+npx expo start --web        # develop
+npm run deploy:web          # on the server: export, copy to /var/www/play.galaxies.dev, reload Caddy (deploy/Caddyfile)
+```
+
 ## Layout
 - `src/game/`: the game rules, pure TypeScript with unit tests (economy, offline earnings, prestige, save format, sync rules, the island world).
 - `src/state/`: the store, MMKV, the Clerk sync, sounds, the tutorial.

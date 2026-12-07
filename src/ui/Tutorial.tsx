@@ -31,15 +31,22 @@ const targetListeners = new Set<() => void>();
 export function useSpotlightTarget(name: TargetName) {
   return useCallback(
     (e: LayoutChangeEvent) => {
-      const node = e.currentTarget as unknown as { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void };
+      // Read the node now: on the web the event's currentTarget is cleared once the handler returns.
+      const node = (e.currentTarget ?? (e.nativeEvent as { target?: unknown }).target) as unknown as
+        | { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void; getBoundingClientRect?: () => DOMRect }
+        | null;
+      const found = (x: number, y: number, w: number, h: number) => {
+        if (!w || !h) return;
+        rects[name] = { x, y, w, h };
+        targetListeners.forEach((l) => l());
+      };
       // Wait a frame: layout animations and safe-area padding settle first.
-      requestAnimationFrame(() =>
-        node.measureInWindow?.((x, y, w, h) => {
-          if (!w || !h) return;
-          rects[name] = { x, y, w, h };
-          targetListeners.forEach((l) => l());
-        }),
-      );
+      requestAnimationFrame(() => {
+        if (!node) return;
+        if (node.measureInWindow) return node.measureInWindow(found);
+        const r = node.getBoundingClientRect?.(); // web: a DOM node
+        if (r) found(r.left, r.top, r.width, r.height);
+      });
     },
     [name],
   );
