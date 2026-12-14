@@ -1,12 +1,13 @@
 /**
  * Settings: sign in or out, sync status, delete account. (Face ID on/off arrives in milestone 5.)
  * Never shows the email address: the screen is filmed, and Apple relay addresses are personal.
+ * On the web there are no accounts: the Account card only says where the hive is saved.
  */
-import { useUser } from '@clerk/expo';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
+import { ACCOUNTS, useUser } from '@/state/account';
 import { cloud, useCloudStatus } from '@/state/cloud';
 import { sound, useSoundEnabled } from '@/state/sound';
 import { tutorial } from '@/state/tutorial';
@@ -16,6 +17,8 @@ import { InkButton, T } from '@/ui/kit';
 import { colors, INK_WIDTH, useLayout } from '@/ui/theme';
 
 const DANGER = '#F2A99B';
+/** react-native-web's switch thumb is teal by default. */
+const WEB_SWITCH = Platform.OS === 'web' ? { activeThumbColor: colors.white } : {};
 
 function timeOf(unixSeconds: number) {
   return new Date(unixSeconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -31,7 +34,9 @@ export default function SettingsSheet() {
         Settings
       </T>
       <Card title="Account" scale={scale}>
-        {!isLoaded ? (
+        {!ACCOUNTS ? (
+          <WebGuest scale={scale} />
+        ) : !isLoaded ? (
           <ActivityIndicator color={colors.inkSoft} />
         ) : isSignedIn ? (
           <SignedIn scale={scale} name={user?.firstName ?? null} />
@@ -55,10 +60,10 @@ function GameCard({ scale }: { scale: number }) {
             Sound
           </T>
           <T size={14 * scale} color={colors.inkSoft}>
-            Follows the silent switch.
+            {Platform.OS === 'web' ? 'Sound effects in this browser.' : 'Follows the silent switch.'}
           </T>
         </View>
-        <Switch value={soundOn} onValueChange={(on) => sound.setEnabled(on)} trackColor={{ true: colors.honeyDeep }} accessibilityLabel="Sound" />
+        <Switch value={soundOn} onValueChange={(on) => sound.setEnabled(on)} trackColor={{ true: colors.honeyDeep }} {...WEB_SWITCH} accessibilityLabel="Sound" />
       </View>
       <InkButton
         onPress={() => {
@@ -75,6 +80,20 @@ function GameCard({ scale }: { scale: number }) {
         </View>
       </InkButton>
     </Card>
+  );
+}
+
+/** Web build: guest only, saved in this browser. */
+function WebGuest({ scale }: { scale: number }) {
+  return (
+    <>
+      <T size={17 * scale} color={colors.ink}>
+        You&apos;re playing in the browser. Your hive is saved in this browser only.
+      </T>
+      <T size={14 * scale} color={colors.inkSoft}>
+        Sign-in and cloud save are in the iPhone and iPad app.
+      </T>
+    </>
   );
 }
 

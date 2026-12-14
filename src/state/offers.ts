@@ -1,22 +1,18 @@
 /** One-time offers. Settings like these stay local (never in the save). */
-import { getClerkInstance } from '@clerk/expo';
 import { router } from 'expo-router';
 
+import { ACCOUNTS, isSignedIn } from '@/state/account';
 import { KEYS, storage } from '@/state/storage';
 
-function signedIn() {
-  try {
-    return !!getClerkInstance().user;
-  } catch {
-    return false;
-  }
-}
-
-/** After the player's first offline collect: offer "Keep your hive safe" once, to guests only. */
+/**
+ * After the player's first offline collect: offer "Keep your hive safe" once, to guests only.
+ * Never on the web: there is nothing to sign in to.
+ */
 export function maybeOfferKeepSafe() {
+  if (!ACCOUNTS) return;
   if (storage.getBoolean(KEYS.keepSafeOffered)) return;
   storage.set(KEYS.keepSafeOffered, true);
-  if (signedIn()) return;
+  if (isSignedIn()) return;
   // Let the away modal finish closing; a sheet can't present while a modal is dismissing.
   setTimeout(() => router.push('/keep-safe'), 450);
 }

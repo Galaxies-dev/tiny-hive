@@ -1,0 +1,22 @@
+# Tiny Hive web build (guest play, local saves). Files: /var/www/play.galaxies.dev
+play.galaxies.dev {
+	root * /var/www/play.galaxies.dev
+	encode zstd gzip
+
+	# Hashed bundles and assets never change: cache for a year.
+	@hashed path /_expo/static/* /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	# The page itself always revalidates, so a new deploy shows up right away.
+	@page path / /index.html
+	header @page Cache-Control "no-cache"
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Single-page app: unknown paths (/shop, /settings …) load index.html.
+	try_files {path} /index.html
+	file_server
+}

@@ -5,13 +5,13 @@ import {
   Fredoka_700Bold,
   useFonts,
 } from '@expo-google-fonts/fredoka';
-import { ClerkProvider } from '@clerk/expo';
-import { tokenCache } from '@clerk/expo/token-cache';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform, Pressable } from 'react-native';
 
+import { AccountProvider } from '@/state/account';
 import { cloud, useCloudStatus } from '@/state/cloud';
 import { offerFaceId, shouldOfferFaceId } from '@/state/offers';
 import { useAway } from '@/state/store';
@@ -20,28 +20,52 @@ import { useFaceId } from '@/ui/FaceId';
 import { DEBUG_MENU } from '@/state/debug';
 import { useAppLifecycle, useCloudSession, useGameLoop } from '@/state/lifecycle';
 import { AwayOverlay } from '@/ui/AwayOverlay';
+import { T } from '@/ui/kit';
 import { NoticeToast } from '@/ui/NoticeToast';
 import { colors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
-if (!publishableKey) throw new Error('Add EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY to .env');
+/** Web: sheets open as pages (no swipe to dismiss), so they get a slim header with Close. */
+function WebClose() {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Close"
+      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      style={{ paddingHorizontal: 20, paddingVertical: 8 }}
+    >
+      <T weight="semibold" size={17} color={colors.inkSoft}>
+        ‹ Close
+      </T>
+    </Pressable>
+  );
+}
 
-const sheet = {
-  presentation: 'formSheet' as const,
-  sheetAllowedDetents: [0.62, 0.95],
-  sheetInitialDetentIndex: 0,
-  sheetGrabberVisible: true,
-  sheetCornerRadius: 28,
-  contentStyle: { backgroundColor: colors.paper },
-};
+const sheet =
+  Platform.OS === 'web'
+    ? {
+        headerShown: true,
+        title: '',
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: colors.paper },
+        headerLeft: () => <WebClose />,
+        contentStyle: { backgroundColor: colors.paper },
+      }
+    : {
+        presentation: 'formSheet' as const,
+        sheetAllowedDetents: [0.62, 0.95],
+        sheetInitialDetentIndex: 0,
+        sheetGrabberVisible: true,
+        sheetCornerRadius: 28,
+        contentStyle: { backgroundColor: colors.paper },
+      };
 
 export default function RootLayout() {
   return (
-    <ClerkProvider publishableKey={publishableKey!} tokenCache={tokenCache}>
+    <AccountProvider>
       <Game />
-    </ClerkProvider>
+    </AccountProvider>
   );
 }
 
