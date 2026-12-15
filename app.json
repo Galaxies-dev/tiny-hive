@@ -87,7 +87,8 @@
       "router": {
         "asyncRoutes": {
           "web": true
-        }
+        },
+        "sitemap": false
       },
       "eas": {
         "projectId": "be08a4cc-f541-4a9e-803b-f875d25aa1d7"
