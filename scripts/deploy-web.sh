@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 WEB_ROOT=/var/www/play.galaxies.dev
 
 rm -rf dist
-npx expo export -p web
+# --clear: app.json values (extra.router …) are baked into the bundle and Metro caches them.
+npx expo export -p web --clear
 sudo mkdir -p "$WEB_ROOT"
 sudo rsync -a --delete dist/ "$WEB_ROOT/"
 sudo chmod -R a+rX "$WEB_ROOT"
