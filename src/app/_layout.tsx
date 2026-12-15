@@ -11,7 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform, Pressable } from 'react-native';
 
-import { AccountProvider } from '@/state/account';
+import { ACCOUNTS, AccountProvider } from '@/state/account';
 import { cloud, useCloudStatus } from '@/state/cloud';
 import { offerFaceId, shouldOfferFaceId } from '@/state/offers';
 import { useAway } from '@/state/store';
@@ -90,9 +90,12 @@ function Game() {
         <Stack.Screen name="shop" options={sheet} />
         <Stack.Screen name="upgrades" options={sheet} />
         <Stack.Screen name="settings" options={{ ...sheet, sheetAllowedDetents: [0.7, 0.95] }} />
-        <Stack.Screen name="keep-safe" options={{ ...sheet, sheetAllowedDetents: [0.62] }} />
-        <Stack.Screen name="face-id" options={{ ...sheet, sheetAllowedDetents: [0.6] }} />
         <Stack.Screen name="queen" options={{ ...sheet, sheetAllowedDetents: [0.8, 0.95] }} />
+        {/* Sign-in offers. The web build has no accounts: there these URLs go back to the hive. */}
+        <Stack.Protected guard={ACCOUNTS}>
+          <Stack.Screen name="keep-safe" options={{ ...sheet, sheetAllowedDetents: [0.62] }} />
+          <Stack.Screen name="face-id" options={{ ...sheet, sheetAllowedDetents: [0.6] }} />
+        </Stack.Protected>
         <Stack.Protected guard={DEBUG_MENU}>
           <Stack.Screen name="debug" options={{ ...sheet, sheetAllowedDetents: [0.95] }} />
         </Stack.Protected>
