@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -33,6 +32,7 @@ import { DEBUG_MENU } from '@/state/debug';
 import { game, useAway, useCollects, useGame } from '@/state/store';
 import { Hive } from '@/ui/art/Hive';
 import { FaceIdButton, useFaceId } from '@/ui/FaceId';
+import { Icon } from '@/ui/Icon';
 import { Badge, HoneyDrop, InkButton, T } from '@/ui/kit';
 import { art } from '@/ui/art/images';
 import { TutorialOverlay, useSpotlightTarget } from '@/ui/Tutorial';
@@ -95,7 +95,7 @@ function SettingsButton({ top, scale }: { top: number; scale: number }) {
       onPress={() => router.push('/settings')}
       style={[styles.settings, { top, width: size, height: size, borderRadius: size / 2 }]}
     >
-      <SymbolView name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} size={24 * scale} tintColor={colors.inkSoft} />
+      <Icon name="settings" size={24 * scale} color={colors.inkSoft} />
     </Pressable>
   );
 }
@@ -162,7 +162,7 @@ function QueenLine({ scale }: { scale: number }) {
       )}
       {ready && (
         <Pressable accessibilityRole="button" accessibilityLabel="New queen ready" onPress={() => router.push('/queen')} style={[styles.queenPill, { paddingHorizontal: 12 * scale, paddingVertical: 5 * scale }]}>
-          <SymbolView name={{ ios: 'crown.fill', android: 'crown', web: 'crown' }} size={16 * scale} tintColor={colors.ink} />
+          <Icon name="crown" size={16 * scale} color={colors.ink} />
           <T weight="bold" size={15 * scale}>
             New queen ready
           </T>
