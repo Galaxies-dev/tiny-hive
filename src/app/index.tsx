@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
@@ -37,6 +36,7 @@ import { Badge, HoneyDrop, InkButton, T } from '@/ui/kit';
 import { art } from '@/ui/art/images';
 import { TutorialOverlay, useSpotlightTarget } from '@/ui/Tutorial';
 import { Flyers, HiveSprite, WorldLayer } from '@/ui/World';
+import * as Haptics from '@/ui/haptics';
 import { colors, useLayout } from '@/ui/theme';
 
 
