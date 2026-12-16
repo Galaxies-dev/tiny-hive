@@ -4,7 +4,6 @@
  * pass in milestone 6.)
  */
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
@@ -31,6 +30,7 @@ import { Bee } from '@/ui/art/Bee';
 import { Hive } from '@/ui/art/Hive';
 import { art } from '@/ui/art/images';
 import { HiveSprite } from '@/ui/World';
+import * as Haptics from '@/ui/haptics';
 import { HoneyDrop, InkButton, T } from '@/ui/kit';
 import { colors, INK_WIDTH, useLayout } from '@/ui/theme';
 
