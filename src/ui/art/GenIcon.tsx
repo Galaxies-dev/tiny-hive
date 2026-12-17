@@ -2,6 +2,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Bee } from '@/ui/art/Bee';
+import { GuardBee } from '@/ui/art/Predators';
 import { colors, INK_WIDTH } from '@/ui/theme';
 
 const EMOJI: Record<string, string> = {
@@ -18,6 +19,7 @@ const BG: Record<string, string> = {
   bumblebee: '#F6DDB0',
   beekeeper: '#DDE9F2',
   truck: '#EFE0CF',
+  guard: '#E3E8EC',
 };
 
 export function GenIcon({ id, size, mystery = false }: { id: string; size: number; mystery?: boolean }) {
@@ -30,6 +32,8 @@ export function GenIcon({ id, size, mystery = false }: { id: string; size: numbe
     >
       {mystery ? (
         <Text style={[styles.mystery, { fontSize: size * 0.45 }]}>?</Text>
+      ) : id === 'guard' ? (
+        <GuardBee size={size * 0.7} />
       ) : id === 'worker' || id === 'bumblebee' ? (
         <Bee size={size * (id === 'bumblebee' ? 0.78 : 0.62)} fat={id === 'bumblebee'} />
       ) : (

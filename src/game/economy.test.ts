@@ -39,7 +39,7 @@ describe('generators', () => {
 
   it('new save is empty', () => {
     const s = newSave(1234);
-    expect(s).toEqual({ v: 1, t: 1234, honey: 0, life: 0, gens: [0, 0, 0, 0, 0, 0], ups: 0, jelly: 0, queens: 0 });
+    expect(s).toEqual({ v: 1, t: 1234, honey: 0, life: 0, gens: [0, 0, 0, 0, 0, 0], ups: 0, jelly: 0, queens: 0, guards: 0 });
     expect(honeyPerSecond(s)).toBe(0);
   });
 });

@@ -2,7 +2,7 @@
 
 A small, cozy idle beehive game for iPhone and iPad, built with Expo, with **no backend of its own**: the only service is [Clerk](https://clerk.com) for Sign in with Apple, Face ID sign-in and the cloud save.
 
-Your bees make honey whether or not you're watching. Come back, collect, buy more bees. The island grows with your hive, upgrades decorate it, and a billion honey lets you crown a new queen.
+Your bees make honey whether or not you're watching. Come back, collect, buy more bees. The island grows with your hive, upgrades decorate it, and a billion honey lets you crown a new queen. Once the hive is established, wasps, hornets and bears come for the honey and the bees: tap them away, or hire guard bees to keep watch.
 
 <p align="center">
   <img src="docs/screenshots/hive.jpg" width="200" alt="A grown hive: a honey-dripping hive on an island full of bees, flowers, market stalls and a honey truck" />
@@ -37,7 +37,7 @@ npm run deploy:web          # on the server: export, copy to /var/www/play.galax
 ```
 
 ## Layout
-- `src/game/`: the game rules, pure TypeScript with unit tests (economy, offline earnings, prestige, save format, sync rules, the island world).
+- `src/game/`: the game rules, pure TypeScript with unit tests (economy, offline earnings, prestige, predators and guard bees, save format, sync rules, the island world).
 - `src/state/`: the store, MMKV, the Clerk sync, sounds, the tutorial.
 - `src/app/`, `src/ui/`: Expo Router screens and components.
 - `tools/gen-art.mjs` + `tools/art-manifest.json`: the art pipeline and every prompt. `tools/gen-sounds.mjs`: the sounds, synthesized from scratch.

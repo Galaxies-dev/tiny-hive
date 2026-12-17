@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { applyOffline, newSave, offlineEarnings, shouldShowAway, type Save } from './index';
 
 const T0 = 1_800_000_000;
-const s: Save = { ...newSave(T0), gens: [0, 10, 0, 0, 0, 0] }; // 10 honey/s
+// 10 honey/s from 3 bees: too small a hive for predators (see predators.test.ts for raided hives)
+const s: Save = { ...newSave(T0), gens: [0, 2, 1, 0, 0, 0] };
 
 describe('offline earnings', () => {
   it('pays hps * elapsed at 100%', () => {
     const r = offlineEarnings(s, T0 + 3600);
-    expect(r).toEqual({ seconds: 3600, honey: 36000, capped: false });
+    expect(r).toEqual({ seconds: 3600, honey: 36000, capped: false, stolen: 0 });
     expect(shouldShowAway(r)).toBe(true);
   });
 
@@ -28,7 +29,7 @@ describe('offline earnings', () => {
 
   it('a backwards clock pays nothing and t never moves backwards', () => {
     const r = offlineEarnings(s, T0 - 86400);
-    expect(r).toEqual({ seconds: 0, honey: 0, capped: false });
+    expect(r).toEqual({ seconds: 0, honey: 0, capped: false, stolen: 0 });
     const after = applyOffline(s, T0 - 86400);
     expect(after.t).toBe(T0);
     expect(after.honey).toBe(0);

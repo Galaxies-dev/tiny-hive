@@ -13,7 +13,7 @@ export type HiveStage = 1 | 2 | 3 | 4;
 export const HIVE_STAGE_AT = [0, 10, 50, 150] as const;
 
 /** Most sprites of each kind on screen, so the world never floods. */
-export const WORLD_CAPS = { worker: 6, forager: 4, bumble: 3, flower: 5, beekeeper: 2, truck: 1 } as const;
+export const WORLD_CAPS = { worker: 6, forager: 4, bumble: 3, flower: 5, beekeeper: 2, truck: 1, guard: 3 } as const;
 export const MAX_FLYERS = 10;
 
 export type World = {
@@ -24,6 +24,8 @@ export type World = {
   ground: { flower: number; beekeeper: number; truck: number };
   /** Decorations per generator (0..3), from that generator's upgrades. */
   deco: number[];
+  /** Guard bees standing watch at the hive door. */
+  guards: number;
 };
 
 export function totalOwned(save: Save): number {
@@ -60,5 +62,6 @@ export function world(save: Save): World {
       truck: Math.min(g(5), WORLD_CAPS.truck),
     },
     deco: Array.from({ length: GENERATOR_COUNT }, (_, i) => upgradesOwnedFor(save, i)),
+    guards: Math.min(save.guards, WORLD_CAPS.guard),
   };
 }

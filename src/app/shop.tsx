@@ -2,7 +2,19 @@ import * as Haptics from 'expo-haptics';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { sound } from '@/state/sound';
-import { canBuyGenerator, formatHoney, formatRate, generatorCost, generatorRate, GENERATORS } from '@/game';
+import {
+  activePredators,
+  canBuyGenerator,
+  canBuyGuard,
+  formatHoney,
+  formatRate,
+  generatorCost,
+  generatorRate,
+  GENERATORS,
+  guardCost,
+  guardDefense,
+  raidsUnlocked,
+} from '@/game';
 import { game, useGame } from '@/state/store';
 import { GenIcon } from '@/ui/art/GenIcon';
 import { HoneyDrop, InkButton, T } from '@/ui/kit';
@@ -20,6 +32,7 @@ export default function ShopSheet() {
   const { scale } = useLayout();
   const vis = useGame((s) => GENERATORS.map((_, i) => visibility(s.gens, i)).join(','));
   const states = vis.split(',');
+  const guardsShown = useGame(raidsUnlocked);
   return (
     <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
       <SheetHeader title="Bee shop" scale={scale} />
@@ -30,6 +43,7 @@ export default function ShopSheet() {
           <GeneratorRow key={g.id} index={i} scale={scale} />
         ),
       )}
+      {guardsShown && <GuardRow scale={scale} />}
     </ScrollView>
   );
 }
@@ -73,6 +87,49 @@ function GeneratorRow({ index, scale }: { index: number; scale: number }) {
   );
 }
 
+/** Guard bees: no honey, but they drive off predators (shown once the hive attracts them). */
+function GuardRow({ scale }: { scale: number }) {
+  const owned = useGame((s) => s.guards);
+  const cost = useGame((s) => formatHoney(Math.ceil(guardCost(s.guards))));
+  const affordable = useGame(canBuyGuard);
+  // "Drives off wasps and hornets" until the first guard, then how often: "41% wasps · 26% hornets".
+  const defense = useGame((s) => {
+    const list = activePredators(s);
+    if (s.guards === 0) return `Drives off ${list.map((p) => p.plural.toLowerCase()).join(' and ')}`;
+    return list.map((p) => `${Math.round(guardDefense(s, p.id) * 100)}% ${p.plural.toLowerCase()}`).join(' · ');
+  });
+  return (
+    <View style={[styles.row, styles.guard, { paddingVertical: 10 * scale, gap: 12 * scale, marginTop: 12 * scale }]}>
+      <GenIcon id="guard" size={56 * scale} />
+      <View style={styles.info}>
+        <T weight="semibold" size={19 * scale}>
+          Guard bee
+        </T>
+        <T size={15 * scale} color={colors.inkSoft}>
+          {owned > 0 ? `${owned} on watch · ${defense}` : defense}
+        </T>
+      </View>
+      <InkButton
+        disabled={!affordable}
+        haptic={false}
+        accessibilityLabel={`Buy a guard bee for ${cost} honey`}
+        onPress={() => {
+          if (game.buyGuard()) {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            sound.play('buy');
+          }
+        }}
+        style={{ minWidth: 104 * scale }}
+      >
+        <HoneyDrop size={14 * scale} />
+        <T weight="bold" size={18 * scale} color={affordable ? colors.ink : colors.inkSoft}>
+          {cost}
+        </T>
+      </InkButton>
+    </View>
+  );
+}
+
 function MysteryRow({ index, scale }: { index: number; scale: number }) {
   const cost = formatHoney(GENERATORS[index].baseCost);
   return (
@@ -100,5 +157,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.paperDeep,
   },
   mystery: { opacity: 0.7 },
+  guard: { borderTopWidth: INK_WIDTH / 2, borderTopColor: colors.paperDeep },
   info: { flex: 1, gap: 2 },
 });

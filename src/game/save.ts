@@ -4,8 +4,8 @@ import type { Save } from './types';
 const UPS_MAX = 2 ** UPGRADE_COUNT - 1;
 
 export function serialize(save: Save): string {
-  const { v, t, honey, life, gens, ups, jelly, queens } = save;
-  return JSON.stringify({ v, t, honey, life, gens, ups, jelly, queens });
+  const { v, t, honey, life, gens, ups, jelly, queens, guards } = save;
+  return JSON.stringify({ v, t, honey, life, gens, ups, jelly, queens, guards });
 }
 
 function isNonNegNumber(x: unknown): x is number {
@@ -33,6 +33,8 @@ export function deserialize(raw: unknown): Save | null {
   if (!Array.isArray(o.gens) || o.gens.length !== GENERATOR_COUNT || !o.gens.every(isNonNegInt)) return null;
   if (!isNonNegInt(o.ups) || o.ups > UPS_MAX) return null;
   if (!isNonNegInt(o.jelly) || !isNonNegInt(o.queens)) return null;
+  // Added with predators: saves from before (and from older app versions) have no guards.
+  if (o.guards !== undefined && !isNonNegInt(o.guards)) return null;
   return {
     v: 1,
     t: o.t,
@@ -42,6 +44,7 @@ export function deserialize(raw: unknown): Save | null {
     ups: o.ups,
     jelly: o.jelly,
     queens: o.queens,
+    guards: (o.guards as number | undefined) ?? 0,
   };
 }
 

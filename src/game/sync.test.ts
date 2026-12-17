@@ -103,21 +103,22 @@ describe('conflict rule (resolveCloud)', () => {
     const r = resolveCloud(guest, cloud, T0 + 3600);
     expect(r.kept).toBe('cloud');
     // "While you were away" counts from the cloud save's t
-    expect(r.away).toEqual({ seconds: 3600, honey: 3600 * 5, capped: false });
-    expect(r.save.life).toBe(80_000 + 3600 * 5);
+    // (no guard bees: wasps take 10% of the bees' work while away)
+    expect(r.away).toEqual({ seconds: 3600, honey: 3600 * 5 * 0.9, capped: false, stolen: 3600 * 5 * 0.1 });
+    expect(r.save.life).toBe(80_000 + 3600 * 5 * 0.9);
     expect(r.save.t).toBe(T0 + 3600);
   });
 
   it('compares both saves brought forward to now (idle device vs. played device)', () => {
     // iPad: lots of workers, idle all night, its own offline payout already applied by resume().
     const ipadBefore = withLife(1000, T0, 100); // 10 honey/s
-    const ipad = applyOffline(ipadBefore, T0 + 8 * 3600); // life 1000 + 288,000
+    const ipad = applyOffline(ipadBefore, T0 + 8 * 3600); // life 1000 + 259,200 (288,000 minus wasps)
     // iPhone played this morning and wrote at T0 + 8 h - 60 s with more lifetime honey.
     const iphone = withLife(300_000, T0 + 8 * 3600 - 60, 100);
     const r = resolveCloud(ipad, iphone, T0 + 8 * 3600);
     expect(r.kept).toBe('cloud');
     // 60 s since the iPhone wrote: exactly the threshold, so the iPad shows a small away screen
-    expect(r.away).toEqual({ seconds: 60, honey: 600, capped: false });
+    expect(r.away).toEqual({ seconds: 60, honey: 540, capped: false, stolen: 60 });
   });
 
   it('does not show an away screen when the cloud save is only seconds old', () => {

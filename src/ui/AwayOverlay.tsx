@@ -175,6 +175,11 @@ function AwayCard({ result, onGone }: { result: OfflineResult; onGone: () => voi
                 {formatHoney(value)}
               </T>
             </View>
+            {result.stolen > 0 && (
+              <T size={15 * scale} color={colors.inkSoft} style={styles.centerText}>
+                Raiders carried off {formatHoney(result.stolen)}. Guard bees keep more of it safe.
+              </T>
+            )}
             {result.capped && (
               <T size={15 * scale} color={colors.inkSoft} style={styles.centerText}>
                 The hive is full after 12 hours. Come back sooner for more!
