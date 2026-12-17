@@ -1,15 +1,20 @@
 import { OFFLINE_CAP_SECONDS, OFFLINE_MIN_SECONDS } from './constants';
 import { honeyPerSecond, safeAdd } from './economy';
+import { offlineRaidLoss } from './predators';
 import type { OfflineResult, Save } from './types';
 
-/** Earnings since save.t at 100% rate, capped at 12h. Backwards clock pays nothing. */
+/**
+ * Earnings since save.t at 100% rate, capped at 12h, minus what predators took (guard bees keep
+ * that down, see offlineRaidLoss). Backwards clock pays nothing.
+ */
 export function offlineEarnings(save: Save, nowSeconds: number): OfflineResult {
   const elapsed = nowSeconds - save.t;
-  if (!Number.isFinite(elapsed) || elapsed <= 0) return { seconds: 0, honey: 0, capped: false };
+  if (!Number.isFinite(elapsed) || elapsed <= 0) return { seconds: 0, honey: 0, capped: false, stolen: 0 };
   const capped = elapsed > OFFLINE_CAP_SECONDS;
   const seconds = capped ? OFFLINE_CAP_SECONDS : elapsed;
-  const honey = Math.min(honeyPerSecond(save) * seconds, Number.MAX_VALUE);
-  return { seconds, honey, capped };
+  const made = Math.min(honeyPerSecond(save) * seconds, Number.MAX_VALUE);
+  const stolen = offlineRaidLoss(save, made);
+  return { seconds, honey: made - stolen, capped, stolen };
 }
 
 /** Adds offline honey to honey and life, and moves t forward (never backwards). */
@@ -38,8 +43,8 @@ export function shouldShowAway(result: OfflineResult): boolean {
  */
 export function offlineEarningsNaive(save: Save, nowSeconds: number): OfflineResult {
   const elapsed = nowSeconds - save.t;
-  if (!Number.isFinite(elapsed) || elapsed <= 0) return { seconds: 0, honey: 0, capped: false };
-  return { seconds: elapsed, honey: Math.min(honeyPerSecond(save) * elapsed, Number.MAX_VALUE), capped: false };
+  if (!Number.isFinite(elapsed) || elapsed <= 0) return { seconds: 0, honey: 0, capped: false, stolen: 0 };
+  return { seconds: elapsed, honey: Math.min(honeyPerSecond(save) * elapsed, Number.MAX_VALUE), capped: false, stolen: 0 };
 }
 
 export function applyOfflineNaive(save: Save, nowSeconds: number): Save {

@@ -32,6 +32,11 @@ describe('world sprites', () => {
     expect(w.ground).toEqual({ flower: WORLD_CAPS.flower, beekeeper: WORLD_CAPS.beekeeper, truck: 1 });
   });
 
+  it('shows a few guard bees at the door', () => {
+    expect(world({ ...withGens([10, 0, 0, 0, 0, 0]), guards: 2 }).guards).toBe(2);
+    expect(world({ ...withGens([10, 0, 0, 0, 0, 0]), guards: 40 }).guards).toBe(WORLD_CAPS.guard);
+  });
+
   it('adds a decoration per upgrade tier of each generator', () => {
     const ups = (1 << upgradeIndex(0, 0)) | (1 << upgradeIndex(0, 1)) | (1 << upgradeIndex(2, 0));
     expect(world(withGens([30, 0, 10, 0, 0, 0], ups)).deco).toEqual([2, 0, 1, 0, 0, 0]);

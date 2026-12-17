@@ -16,7 +16,7 @@ export function canPrestige(save: Save): boolean {
   return save.life >= PRESTIGE_THRESHOLD && jellyGain(save) > 0;
 }
 
-/** Resets honey, generators and upgrades; keeps life; adds jelly; queens + 1. Unchanged if not allowed. */
+/** Resets honey, generators, upgrades and guards; keeps life; adds jelly; queens + 1. Unchanged if not allowed. */
 export function prestige(save: Save): Save {
   if (!canPrestige(save)) return save;
   return {
@@ -24,6 +24,7 @@ export function prestige(save: Save): Save {
     honey: 0,
     gens: new Array(GENERATOR_COUNT).fill(0),
     ups: 0,
+    guards: 0,
     jelly: save.jelly + jellyGain(save),
     queens: save.queens + 1,
   };

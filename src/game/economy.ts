@@ -28,6 +28,7 @@ export function newSave(now: number): Save {
     ups: 0,
     jelly: 0,
     queens: 0,
+    guards: 0,
   };
 }
 

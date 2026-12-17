@@ -7,3 +7,4 @@ export * from './save';
 export * from './format';
 export * from './sync';
 export * from './world';
+export * from './predators';

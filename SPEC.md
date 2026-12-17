@@ -18,6 +18,7 @@ You keep a beehive. Bees make honey whether or not you are watching. You come ba
 
 In:
 - One hive screen, a shop, upgrades, offline earnings, one prestige layer
+- Predators and guard bees (added 17.12.2026 from a player's idea, see Game design)
 - Guest play with no account
 - Sign in with Apple through Clerk's native hook (Apple only, decided 17.11.; no Google in this game)
 - Cloud save in Clerk user metadata, working across iPhone and iPad
@@ -75,6 +76,8 @@ Offline earnings: on return, the player gets `honeyPerSecond * elapsedSeconds` a
 
 Prestige ("New queen"): available once lifetime honey passes 1,000,000,000. Resets honey, generators, and upgrades. Grants royal jelly equal to `floor(sqrt(lifetimeHoney / 1e9))`, minus jelly already granted. Each royal jelly adds 2% to all production, permanently.
 
+Predators and guard bees (added 17.12.2026 from a player's idea; rules in `src/game/predators.ts`). Once the hive has 10 bees, predators come: wasps (10+ bees, steal 5% of banked honey), hornets (50+, kill 5% of the worker bees, at least one), bears (150+, steal 15%). During live play one arrives every 2 to 5 minutes and hovers by the hive for 8 seconds: tap it to shoo it away, otherwise the guard bees try to drive it off, and if they fail it takes what it came for. Guard bees are bought in the shop (base cost 50, `* 1.15^owned`) and make no honey. With `g` guards, a predator of strength `s` (wasp 1, hornet 2, bear 4) is driven off with chance `g / (g + s * (2 + bees / 25))`, at most 95%, so a growing hive needs more guards. While the player is away, raids take `10% * (1 - average guard defense against the honey thieves)` of the offline earnings and never kill bees; the away screen says how much. Stolen honey comes out of `honey` only, never `life`. A new queen resets the guards with the generators. No raids while "While you were away" is on screen.
+
 Tune the numbers if playtesting shows the first ten minutes are slow. The first generator should be affordable within 15 seconds and the second tier within 2 minutes. An overnight return after an evening of play should be a satisfying five-digit number or more.
 
 ## Save
@@ -91,6 +94,7 @@ type Save = {
   ups: number     // bitmask of the 18 upgrades
   jelly: number
   queens: number  // prestige count
+  guards: number  // guard bees (added 17.12.2026). Missing in older saves: read as 0
 }
 ```
 

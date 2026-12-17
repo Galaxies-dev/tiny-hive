@@ -36,7 +36,8 @@ import { FaceIdButton, useFaceId } from '@/ui/FaceId';
 import { Badge, HoneyDrop, InkButton, T } from '@/ui/kit';
 import { art } from '@/ui/art/images';
 import { TutorialOverlay, useSpotlightTarget } from '@/ui/Tutorial';
-import { Flyers, HiveSprite, WorldLayer } from '@/ui/World';
+import { RaidLayer, RaidResultBubble } from '@/ui/Raid';
+import { Flyers, Guards, HiveSprite, WorldLayer } from '@/ui/World';
 import { colors, useLayout } from '@/ui/theme';
 
 
@@ -61,7 +62,10 @@ export default function HiveScreen() {
           <WorldLayer hiveSize={hiveSize} front={false} />
           <HiveButton size={hiveSize} scale={scale} />
           <WorldLayer hiveSize={hiveSize} front />
+          <Guards hiveSize={hiveSize} scale={scale} />
           <Flyers hiveSize={hiveSize} scale={scale} />
+          <RaidLayer hiveSize={hiveSize} scale={scale} />
+          <RaidResultBubble scale={scale} />
         </View>
         <SignedOutFaceId scale={scale} fallback={<TapHint scale={scale} />} />
         <BottomBar scale={scale} />

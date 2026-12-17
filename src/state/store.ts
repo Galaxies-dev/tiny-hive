@@ -8,21 +8,30 @@ import {
   applyOffline,
   applyOfflineNaive,
   buyGenerator,
+  buyGuard,
   buyUpgrade,
   canPrestige,
   compactSave,
   deserialize,
   newSave,
+  nextRaidDelay,
   offlineEarnings,
   offlineEarningsNaive,
+  pickPredator,
   prestige,
+  RAID_WINDOW_S,
+  raidsUnlocked,
+  resolveRaid,
   serialize,
+  shooRaid,
   shouldShowAway,
   tap,
   tapValue,
   tick,
   type CloudResolution,
   type OfflineResult,
+  type PredatorKind,
+  type RaidOutcome,
   type Save,
 } from '@/game';
 import { clock, naiveClock } from '@/state/clock';
@@ -41,15 +50,22 @@ function load(): Save {
   return (raw && deserialize(raw)) || newSave(nowSeconds());
 }
 
+/** A predator flying at the hive right now. It strikes at `strikesAt` (ms) unless tapped away. */
+export type Raid = { id: number; kind: PredatorKind; strikesAt: number };
+
 type State = {
   save: Save;
   /** Set when the player comes back after at least a minute: drives "While you were away". */
   away: OfflineResult | null;
   /** Increments on every collect, so the honey counter can celebrate. */
   collects: number;
+  /** Live play only: the predator on screen. Raids while away are paid for in offlineEarnings. */
+  raid: Raid | null;
+  /** How the last live raid ended, for the little bubble on the hive. */
+  raidResult: (RaidOutcome & { id: number }) | null;
 };
 
-let state: State = { save: load(), away: null, collects: 0 };
+let state: State = { save: load(), away: null, collects: 0, raid: null, raidResult: null };
 const listeners = new Set<() => void>();
 
 function emit(next: Partial<State>) {
@@ -74,6 +90,40 @@ let onPurchase: ((trigger: 'purchase' | 'prestige') => void) | null = null;
  * AppState 'active' event; without this it would autosave `t = now` and wipe the time away.
  */
 let suspended = false;
+/** Date.now() of the next live raid; 0 = not scheduled yet. Never saved: raids are local fun. */
+let nextRaidAt = 0;
+let raidIds = 0;
+
+function scheduleRaid(nowMs: number) {
+  nextRaidAt = nowMs + nextRaidDelay(Math.random()) * 1000;
+}
+
+function startRaid(kind: PredatorKind, nowMs: number) {
+  nextRaidAt = 0;
+  emit({ raid: { id: ++raidIds, kind, strikesAt: nowMs + RAID_WINDOW_S * 1000 } });
+}
+
+/** The predator wasn't tapped away in time: the guards try, then it takes what it came for. */
+function strike(raid: Raid, nowMs: number) {
+  const { save, outcome } = resolveRaid(state.save, raid.kind, Math.random());
+  emit({ save, raid: null, raidResult: { ...outcome, id: raid.id } });
+  if (outcome.repelledBy === null) game.persist();
+  scheduleRaid(nowMs);
+}
+
+/** Live raids: schedule one once the hive attracts predators, start it, let it strike. */
+function stepRaids(nowMs: number) {
+  if (state.raid) {
+    if (nowMs >= state.raid.strikesAt) strike(state.raid, nowMs);
+    return;
+  }
+  // Never while "While you were away" is up: that moment stays undisturbed.
+  if (state.away || !raidsUnlocked(state.save)) return;
+  if (nextRaidAt === 0) return scheduleRaid(nowMs);
+  if (nowMs < nextRaidAt) return;
+  const kind = pickPredator(state.save, Math.random());
+  if (kind) startRaid(kind, nowMs);
+}
 
 export const game = {
   get: () => state.save,
@@ -100,10 +150,13 @@ export const game = {
     if (shouldShowAway(result)) {
       // Came back again before collecting: one screen for both trips.
       away = away
-        ? { seconds: away.seconds + result.seconds, honey: away.honey + result.honey, capped: away.capped || result.capped }
+        ? { seconds: away.seconds + result.seconds, honey: away.honey + result.honey, capped: away.capped || result.capped, stolen: away.stolen + result.stolen }
         : result;
     }
-    emit({ save: payOffline(state.save, now), away });
+    // A predator that was on screen when the app went away is gone: raids during the time away
+    // are already in the offline earnings. The next live one comes a few minutes from now.
+    emit({ save: payOffline(state.save, now), away, raid: null });
+    scheduleRaid(Date.now());
     game.persist();
   },
 
@@ -145,6 +198,34 @@ export const game = {
     return true;
   },
 
+  buyGuard(): boolean {
+    const next = buyGuard(state.save);
+    if (!next) return false;
+    emit({ save: next });
+    game.persist();
+    onPurchase?.('purchase');
+    return true;
+  },
+
+  /** The player tapped the predator in time: it flies off and takes nothing. */
+  shoo(): boolean {
+    const raid = state.raid;
+    if (!raid) return false;
+    emit({ raid: null, raidResult: { ...shooRaid(raid.kind), id: raid.id } });
+    scheduleRaid(Date.now());
+    return true;
+  },
+
+  clearRaidResult(id: number) {
+    if (state.raidResult?.id === id) emit({ raidResult: null });
+  },
+
+  /** Debug: send a predator now (a wasp if the hive is still too small to attract any). */
+  debugRaid() {
+    if (state.raid) return;
+    startRaid(pickPredator(state.save, Math.random()) ?? 'wasp', Date.now());
+  },
+
   /** New queen: resets honey, bees and upgrades for royal jelly (+2% each, forever). */
   prestige(): boolean {
     if (!canPrestige(state.save)) return false;
@@ -170,7 +251,7 @@ export const game = {
    */
   adoptCloud(resolution: CloudResolution) {
     if (resolution.kept !== 'cloud') return;
-    emit({ save: resolution.save, away: resolution.away });
+    emit({ save: resolution.save, away: resolution.away, raid: null });
     game.persist();
   },
 
@@ -186,19 +267,20 @@ export const game = {
     const dt = Math.min(Math.max(dtSeconds, 0), MAX_LIVE_STEP);
     if (dt === 0) return;
     emit({ save: tick(state.save, dt) });
+    stepRaids(Date.now());
     if (Date.now() - lastPersist >= PERSIST_EVERY_MS) game.persist();
   },
 
   /** Debug only, for testing (not for filming): a hive past the new-queen threshold. */
   loadTestHive() {
     const now = nowSeconds();
-    emit({ save: { v: 1, t: now, honey: 2.5e9, life: 4.2e9, gens: [120, 90, 70, 50, 30, 12], ups: 0b111111111111111111, jelly: 0, queens: 0 }, away: null });
+    emit({ save: { v: 1, t: now, honey: 2.5e9, life: 4.2e9, gens: [120, 90, 70, 50, 30, 12], ups: 0b111111111111111111, jelly: 0, queens: 0, guards: 20 }, away: null, raid: null });
     game.persist();
   },
 
   /** Debug reset, sign-out and account deletion: start a fresh guest hive on this device. */
   resetLocal() {
-    emit({ save: newSave(nowSeconds()), away: null });
+    emit({ save: newSave(nowSeconds()), away: null, raid: null, raidResult: null });
     game.persist();
   },
 };
@@ -214,4 +296,12 @@ export function useAway(): OfflineResult | null {
 
 export function useCollects(): number {
   return useSyncExternalStore(subscribe, () => state.collects);
+}
+
+export function useRaid(): Raid | null {
+  return useSyncExternalStore(subscribe, () => state.raid);
+}
+
+export function useRaidResult(): State['raidResult'] {
+  return useSyncExternalStore(subscribe, () => state.raidResult);
 }

@@ -13,6 +13,7 @@ import { world, type World } from '@/game';
 import { useGame } from '@/state/store';
 import { art } from '@/ui/art/images';
 import { Bee } from '@/ui/art/Bee';
+import { GuardBee } from '@/ui/art/Predators';
 import { colors, INK_WIDTH, useLayout } from '@/ui/theme';
 
 type Art = (typeof art)['queenPoint'];
@@ -108,6 +109,40 @@ export function HiveSprite({ size, fallback, onGrow }: { size: number; fallback:
   return (
     <Animated.View style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'flex-end' }, style]}>
       <Image source={src} style={{ width: grown, height: grown }} contentFit="contain" />
+    </Animated.View>
+  );
+}
+
+// ---- Guard bees ----
+
+/** Where the guards stand around the hive door: x in hive sizes from the center, facing outwards. */
+const GUARD_SLOTS = [
+  { x: -0.3, flip: true },
+  { x: 0.3, flip: false },
+  { x: -0.44, flip: true },
+];
+
+/** Up to three guard bees on watch at the foot of the hive. They bob a little, like sentries. */
+export function Guards({ hiveSize, scale }: { hiveSize: number; scale: number }) {
+  const count = useGame((s) => world(s).guards);
+  return (
+    <View pointerEvents="none" style={styles.center}>
+      {GUARD_SLOTS.slice(0, count).map((slot, i) => (
+        <Guard key={i} index={i} x={slot.x * hiveSize} y={hiveSize * 0.46} flip={slot.flip} size={44 * scale} />
+      ))}
+    </View>
+  );
+}
+
+function Guard({ index, x, y, flip, size }: { index: number; x: number; y: number; flip: boolean; size: number }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    t.set(withRepeat(withSequence(withTiming(1, { duration: 700 + index * 130 }), withTiming(0, { duration: 700 + index * 130 })), -1));
+  }, [t, index]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: -t.value * 3 }, { scaleX: flip ? -1 : 1 }] }));
+  return (
+    <Animated.View entering={ZoomIn.springify().damping(12)} style={[styles.abs, { left: x - size / 2, top: y - size, width: size, height: size }, style]}>
+      <GuardBee size={size} />
     </Animated.View>
   );
 }

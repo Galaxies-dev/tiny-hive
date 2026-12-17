@@ -74,6 +74,7 @@ export default function DebugSheet() {
           </T>
         </View>
         <DebugButton label="Test hive: 4.2B lifetime (testing only)" scale={scale} onPress={() => game.loadTestHive()} />
+        <DebugButton label="Send a predator now" scale={scale} onPress={() => game.debugRaid()} />
         <DebugButton
           label={confirmReset ? 'Tap again to reset' : 'Reset local save'}
           scale={scale}

@@ -108,3 +108,12 @@ For the video: one entry per milestone and per bug worth showing. Newest at the 
 
 ## Open beta submitted · Tue 17.11.2026, ~14:15
 - Through the App Store Connect API (`scripts/asc-testflight.rb`, texts in `store/testflight.json`; the review contact stays in a gitignored local file): beta description, feedback email, privacy URL (https://tinyindie.de/privacy/), review notes and contact, "What to Test" for build 2; external group **"Open beta"** created with the **public link off**, build 2 added and **submitted for Beta App Review** (WAITING_FOR_REVIEW). The public link gets switched on only after approval and Simon's go.
+
+## Predators and guard bees · Thu 17.12.2026
+- **From a player's idea:** "add predators trying to kill the bees or steal the honey, and develop guard bees to counteract them." Rules in `src/game/predators.ts` (pure, 15 new tests), SPEC updated (Game design, Save).
+- **Live play:** from 10 bees a wasp, hornet (50+) or bear (150+) flies at the hive every 2–5 min. Tap it within 8 s to shoo it away; otherwise guard bees drive it off with a chance that grows with guards and shrinks with hive size, else it steals honey (wasp 5%, bear 15%) or kills worker bees (hornet 5%). The result shows in a bubble under the honey counter.
+- **Away:** raids take at most 10% of the offline earnings, less with guards, never bees. "While you were away" says how much. `life` is never reduced, so the sync rule is untouched.
+- **Save:** new `guards` field; saves without it (older saves, older app versions) read as 0 guards. An older app version would drop the field when it writes, so guards bought on a new version can be lost if an old version wins a sync.
+- **Art:** predators and guard bees are drawn SVG in the placeholder style (no image pipeline run).
+- **Debug:** "Send a predator now".
+- Backend lines of code: 0

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SAVE_MAX_BYTES, deserialize, newSave, pickSave, saveBytes, serialize, utf8Length, type Save } from './index';
 
-const sample: Save = { v: 1, t: 1_800_000_123, honey: 12345.678, life: 99999.5, gens: [12, 5, 1, 0, 0, 0], ups: 0b101, jelly: 3, queens: 1 };
+const sample: Save = { v: 1, t: 1_800_000_123, honey: 12345.678, life: 99999.5, gens: [12, 5, 1, 0, 0, 0], ups: 0b101, jelly: 3, queens: 1, guards: 4 };
 
 describe('save round-trip', () => {
   it('serialize -> deserialize returns the same save', () => {
@@ -12,7 +12,13 @@ describe('save round-trip', () => {
 
   it('drops unknown keys', () => {
     const out = deserialize({ ...sample, extra: 'x' })!;
-    expect(Object.keys(out).sort()).toEqual(['gens', 'honey', 'jelly', 'life', 'queens', 't', 'ups', 'v']);
+    expect(Object.keys(out).sort()).toEqual(['gens', 'guards', 'honey', 'jelly', 'life', 'queens', 't', 'ups', 'v']);
+  });
+
+  it('reads saves from before guard bees (no guards key) as 0 guards', () => {
+    const { guards: _guards, ...old } = sample;
+    expect(deserialize(old)).toEqual({ ...sample, guards: 0 });
+    expect(deserialize(JSON.stringify(old))).toEqual({ ...sample, guards: 0 });
   });
 
   it('does not share the gens array with the input', () => {
@@ -50,6 +56,10 @@ describe('deserialize rejects bad input', () => {
     ['negative ups', { ...sample, ups: -1 }],
     ['fractional jelly', { ...sample, jelly: 0.5 }],
     ['negative queens', { ...sample, queens: -1 }],
+    ['fractional guards', { ...sample, guards: 1.5 }],
+    ['negative guards', { ...sample, guards: -1 }],
+    ['string guards', { ...sample, guards: '3' }],
+    ['null guards', { ...sample, guards: null }],
   ];
   it.each(bad)('%s', (_name, input) => {
     expect(deserialize(input)).toBeNull();
@@ -68,6 +78,7 @@ describe('save size', () => {
       ups: 2 ** 18 - 1,
       jelly: 1.3407807929942596e154, // floor(sqrt(MAX_VALUE / 1e9))-ish
       queens: 999_999_999,
+      guards: 999_999_999,
     };
     expect(deserialize(serialize(maxed))).toEqual(maxed);
     const bytes = saveBytes(maxed);
